@@ -1,0 +1,226 @@
+=====================================================================================
+Задание 1
+=====================================================================================
+import pandas as pd
+import mlflow
+import os
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error
+
+# Подключение к MLflow
+mlflow.set_tracking_uri("https://mlflow-ds-20261007-c7a0080057.infra.data-science.education-services.ru")    # адрес учебного трекинг-сервера
+os.environ["MLFLOW_TRACKING_USERNAME"] = "af_ds_20261007_c7a0080057"    # логин для доступа к серверу
+os.environ["MLFLOW_TRACKING_PASSWORD"] = "82348f28cccf428f83c8353f61d1f2c3"   # пароль для доступа к серверу
+
+# Эксперимент
+mlflow.set_experiment("Salaries_Experiment")
+
+df = pd.read_csv("ds_salaries.csv")
+
+# Подготовка признаков
+numeric_df = df.select_dtypes(include="number")
+
+X = numeric_df.drop(columns=["salary_in_usd"])
+y = numeric_df["salary_in_usd"]
+
+# Разбиение на train и test
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+# Обучение модели
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+y_preds = model.predict(X_test)
+
+mae = mean_absolute_error(y_test, y_preds)
+
+# Залогируйте артефакты в MLflow
+with mlflow.start_run(run_name="LinearRegression"):
+    mlflow.log_param("model_type", "LinearRegression")
+    mlflow.log_metrics("mae", mae)
+
+
+=====================================================================================
+Задание 2
+=====================================================================================
+import pandas as pd
+import mlflow
+import os
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error
+
+# Подключение к MLflow
+mlflow.set_tracking_uri("https://mlflow-ds-20261007-c7a0080057.infra.data-science.education-services.ru")    # адрес учебного трекинг-сервера
+os.environ["MLFLOW_TRACKING_USERNAME"] = "af_ds_20261007_c7a0080057"    # логин для доступа к серверу
+os.environ["MLFLOW_TRACKING_PASSWORD"] = "82348f28cccf428f83c8353f61d1f2c3"   # пароль для доступа к серверу
+
+# Эксперимент
+mlflow.set_experiment("Salaries_Experiment")
+
+# Чтение данных
+df = pd.read_csv("ds_salaries.csv")
+
+# Подготовка признаков
+numeric_df = df.select_dtypes(include="number")
+
+X = numeric_df.drop(columns=["salary_in_usd"])
+y = numeric_df["salary_in_usd"]
+
+# Разбиение на train и test
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+# Обучение модели
+model = LinearRegression(fit_intercept=True)
+model.fit(X_train, y_train)
+
+preds = model.predict(X_test)
+
+mae = mean_absolute_error(y_test, preds)
+
+# Ваш код: соберите словарь параметров и залогируйте его
+params = {
+    "model_type": "LinearRegression",
+    "fit_intercept": True
+}
+
+with mlflow.start_run(run_name="LinearRegression(fit_intercept=True)"):
+    # Ваш код
+    mlflow.log_params(params)
+
+=====================================================================================
+Задание 3
+=====================================================================================
+import pandas as pd
+import mlflow
+import os
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error
+
+# Подключение к MLflow
+mlflow.set_tracking_uri("https://mlflow-ds-20261007-c7a0080057.infra.data-science.education-services.ru")    # адрес учебного трекинг-сервера
+os.environ["MLFLOW_TRACKING_USERNAME"] = "af_ds_20261007_c7a0080057"    # логин для доступа к серверу
+os.environ["MLFLOW_TRACKING_PASSWORD"] = "82348f28cccf428f83c8353f61d1f2c3"   # пароль для доступа к серверу
+
+# Эксперимент
+mlflow.set_experiment("Salaries_Experiment")
+
+# Чтение данных
+df = pd.read_csv("ds_salaries.csv")
+
+# Подготовка признаков
+numeric_df = df.select_dtypes(include="number")
+
+X = numeric_df.drop(columns=["salary_in_usd"])
+y = numeric_df["salary_in_usd"]
+
+# Разбиение на train и test
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+# Обучение модели
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+preds = model.predict(X_test)
+
+mae = mean_absolute_error(y_test, preds)
+
+# Ваш код: создайте run с именем и тегами, залогируйте метрику
+with mlflow.start_run(
+	run_name="linear_regression_baseline"
+):
+    # Ваш код
+    mlflow.log_metric("mae", mae)
+    mlflow.set_tags({
+        "model_type": "LinearRegression",
+        "set_version": "v1",
+        "task_type": "regression"
+    })
+
+=====================================================================================
+Задание 4
+=====================================================================================
+import pandas as pd
+import mlflow
+import os
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression, Ridge, Lasso
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+
+# Подключение к MLflow
+mlflow.set_tracking_uri("https://mlflow-ds-20261007-c7a0080057.infra.data-science.education-services.ru")    # адрес учебного трекинг-сервера
+os.environ["MLFLOW_TRACKING_USERNAME"] = "af_ds_20261007_c7a0080057"    # логин для доступа к серверу
+os.environ["MLFLOW_TRACKING_PASSWORD"] = "82348f28cccf428f83c8353f61d1f2c3"   # пароль для доступа к серверу
+
+# Эксперимент
+mlflow.set_experiment("Salaries_Experiment")
+
+# Чтение данных
+df = pd.read_csv("ds_salaries.csv")
+
+# Подготовка признаков
+numeric_df = df.select_dtypes(include="number")
+
+X = numeric_df.drop(columns=["salary_in_usd"])
+y = numeric_df["salary_in_usd"]
+
+# Разбиение на train и test
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+# Ваш код: соберите словарь моделей
+models = {
+    # Ваш код
+    "LinearRegression": LinearRegression(),
+    "Ridge": Ridge(alpha=1.0),
+    "Lasso": Lasso(alpha=0.1),
+}
+
+# Цикл по моделям: каждая модель логируется в отдельный run
+for model_name, model in models.items():
+    with mlflow.start_run(run_name=model_name):
+        # Ваш код: обучите модель, посчитайте метрики, залогируйте их
+        model.fit(X_train, y_train)
+        y_pred = model.predict(X_test)
+        
+        metrics = {
+            "MAE": mean_absolute_error(y_test, y_pred),
+            "RMSE": mean_squared_error(y_test, y_pred)**0.5
+        }
+        
+        params = {"model_type": model_name}
+        if hasattr(model, "alpha"):
+            params["alpha"] = model.alpha
+
+        mlflow.log_params(params)
+        mlflow.log_metrics(metrics)
+        mlflow.set_tags({
+            "model_type": model_name,
+            "set_version": "v1",
+            "task_type": "regression"
+        })

@@ -1,0 +1,116 @@
+=====================================================================================
+Задание 1
+=====================================================================================
+import json
+import os
+import pandas as pd
+import mlflow
+import mlflow.sklearn
+
+from sklearn.datasets import fetch_california_housing
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error, r2_score
+
+# Подключение к MLflow
+mlflow.set_tracking_uri("https://mlflow-ds-20261007-c7a0080057.infra.data-science.education-services.ru")    # адрес учебного трекинг-сервера
+os.environ["MLFLOW_TRACKING_USERNAME"] = "af_ds_20261007_c7a0080057"    # логин для доступа к серверу
+os.environ["MLFLOW_TRACKING_PASSWORD"] = "82348f28cccf428f83c8353f61d1f2c3"   # пароль для доступа к серверу
+mlflow.set_experiment("California_Housing_Experiment")
+
+# Загрузка данных
+X, y = fetch_california_housing(return_X_y=True)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Обучение модели
+model = RandomForestRegressor(
+    n_estimators=100,
+    random_state=42
+)
+
+model.fit(X_train, y_train)
+
+# Предсказания
+predictions = model.predict(X_test)
+
+# Запуск эксперимента
+with mlflow.start_run(run_name="random_forest_model"):
+
+    # TODO: Создайте config.json
+    config = {
+        "n_estimators": 100,
+        "random_state": 42
+    }
+
+    with open("config.json", "w", encoding="UTF-8") as f:
+        json.dump(config, f, indent=4, ensure_ascii=False)
+
+    # TODO: Залогируйте config.json
+    mlflow.log_artifact("config.json")
+
+    # TODO: Создайте predictions.csv
+    predictions_df = pd.DataFrame({
+        "target": y_test,
+        "prediction": predictions
+    })
+    predictions_df.to_csv("predictions.csv", index=False)
+
+    # TODO: Залогируйте predictions.csv
+    mlflow.log_artifact("predictions.csv")
+
+=====================================================================================
+Задание 2
+=====================================================================================
+import os
+import mlflow
+import mlflow.sklearn
+
+from sklearn.datasets import fetch_california_housing
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestRegressor
+
+# Подключение к MLflow
+mlflow.set_tracking_uri("https://mlflow-ds-20261007-c7a0080057.infra.data-science.education-services.ru")    # адрес учебного трекинг-сервера
+os.environ["MLFLOW_TRACKING_USERNAME"] = "af_ds_20261007_c7a0080057"    # логин для доступа к серверу
+os.environ["MLFLOW_TRACKING_PASSWORD"] = "82348f28cccf428f83c8353f61d1f2c3"   # пароль для доступа к серверу
+mlflow.set_experiment("California_Housing_Experiment")
+
+X, y = fetch_california_housing(return_X_y=True)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+model = RandomForestRegressor(
+    n_estimators=100,
+    random_state=42
+)
+
+model.fit(X_train, y_train)
+
+with mlflow.start_run(run_name="random_forest_model") as run:
+
+    # TODO: Добавьте input_example
+    input_example =X_test[:10]
+    
+    # TODO: Залогируйте модель
+    mlflow.sklearn.log_model(
+        model,
+        artifact_path="model",
+        input_example=input_example
+    )
+    
+    # TODO: Получите run_id
+    run_id = run.info.run_id
+
+
+# TODO: Загрузите модель обратно
+loaded_model = mlflow.sklearn.load_model(
+    f"runs:/{run_id}/model"
+) 
+
+# TODO: Выполните predict
+predictions = loaded_model.predict(X_test)
