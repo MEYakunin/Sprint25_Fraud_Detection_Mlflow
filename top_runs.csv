@@ -1,3 +1,0 @@
-run_id,status,tags.mlflow.runName,params.model_type,params.max_depth,params.learning_rate,params.n_estimators,metrics.roc_auc,metrics.logloss,metrics.accuracy,tags.dataset_version,tags.feature_set
-9df8ca64ea7641dbb3a6ff9f0a5c0b04,FINISHED,gb_n100_lr0.05,gb,,0.05,100,0.9289965430957381,0.23400500022126552,0.9030819140308192,v1,extended
-eae15e11caa54baa9cb66c1ca8ac500e,FINISHED,gb_n50_lr0.05,gb,,0.05,50,0.9275714493875048,0.24493693684337073,0.902676399026764,v1,baseline
